@@ -17,7 +17,14 @@ The task uses an English–French parallel sentence dataset. See [dataset/README
 - `dataset/` — dataset source, download instructions, and preprocessing notes.
 - `mathematics/` — derivation of the sequence-to-sequence objective, encoder, decoder, teacher forcing, and backpropagation.
 - `src/` — reusable NumPy implementation of the encoder, decoder, and complete sequence-to-sequence model.
-- `01_encoder_decoder_from_scratch.ipynb` — derivation, implementation, training, and evaluation in Jupyter.
+- `notebooks/` — Jupyter notebooks for data preparation, implementation, training, evaluation, and inference.
+- `checkpoints/` — saved model parameters and vocabulary artifacts generated during training.
+
+## Planned notebooks
+
+1. `01_data_preparation.ipynb` — inspect, clean, tokenize, and prepare the English–French parallel corpus.
+2. `02_encoder_decoder_numpy.ipynb` — implement and train the NumPy encoder–decoder model.
+3. `03_translation_inference.ipynb` — load the saved model and test custom English sentences.
 
 ## Planned work
 
