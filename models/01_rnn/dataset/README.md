@@ -1,29 +1,51 @@
-# IMDb Dataset
+# IMDb Movie Review Dataset
 
-This folder is for the IMDb sentiment dataset used by the NumPy vanilla RNN project.
+The vanilla RNN chapter uses the IMDb movie-review dataset for binary sentiment classification. Each record contains a movie review and its sentiment label.
 
-## Download
+## Dataset source
 
-Download the CSV from the dataset page:
-https://zenodo.org/records/7928582
+- **Dataset:** IMDb Dataset of 50K Movie Reviews
+- **Download page:** https://zenodo.org/records/7928582
+- **File:** `IMDB Dataset.csv`
+- **Size:** approximately 66 MB
+- **Records:** 50,000 labeled reviews
 
-Look for `IMDB Dataset.csv`.
+Download the CSV from the source page. The raw CSV is not stored in this repository; keep a local copy in this directory when running the chapter.
 
-## Use it locally
+## Expected file location
 
-Place the downloaded CSV in this folder. Load it with Pandas:
+```text
+models/
+└── 01_rnn/
+    └── dataset/
+        ├── README.md
+        └── IMDB Dataset.csv
+```
+
+## Data format
+
+The CSV contains two fields:
+
+| Column | Description |
+|---|---|
+| `review` | Text of the movie review |
+| `sentiment` | Sentiment label, positive or negative |
+
+## Loading the dataset
+
+Run the following from the repository root:
 
 ```python
 import pandas as pd
 
-df = pd.read_csv("models/01_rnn/dataset/IMDB Dataset.csv")
+data_path = "models/01_rnn/dataset/IMDB Dataset.csv"
+df = pd.read_csv(data_path)
 
 print(df.head())
 print(df.shape)
+print(df["sentiment"].value_counts())
 ```
 
-The CSV contains 50,000 labeled reviews. Before training, we will create training and validation splits from the training portion and keep the test data separate.
+## Repository note
 
-## Important note about GitHub
-
-The CSV is large (around 66 MB). GitHub recommends keeping individual files below 50 MB and blocks regular Git files larger than 100 MB. To keep this repository lightweight, do not commit the dataset CSV directly unless we explicitly decide to use Git LFS. The download link and loading instructions are kept here so the dataset can be retrieved when needed.
+The dataset file is intentionally kept out of Git because it is approximately 66 MB. This README records its source, expected location, and format so the experiment can be reproduced locally.
