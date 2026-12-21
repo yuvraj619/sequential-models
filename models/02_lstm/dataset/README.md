@@ -1,32 +1,55 @@
-# IMDb Dataset
+# IMDb Movie Review Dataset
 
-This folder is for the IMDb sentiment dataset used by the NumPy LSTM project.
+The LSTM chapter uses the IMDb movie-review dataset for binary sentiment classification. It is the same dataset source used in the vanilla RNN chapter, allowing the two architectures to be studied on a common task.
 
-The LSTM chapter will use the same dataset source as the vanilla RNN chapter to make the comparison between architectures consistent.
+## Dataset source
 
-## Download
+- **Dataset:** IMDb Dataset of 50K Movie Reviews
+- **Download page:** https://zenodo.org/records/7928582
+- **File:** `IMDB Dataset.csv`
+- **Size:** approximately 66 MB
+- **Records:** 50,000 labeled reviews
 
-Download the CSV from the dataset page:
+Download the CSV from the source page. The raw CSV is not stored in this repository; keep a local copy in this directory when running the chapter.
 
-https://zenodo.org/records/7928582
+## Expected file location
 
-Look for `IMDB Dataset.csv`.
+```text
+models/
+└── 02_lstm/
+    └── dataset/
+        ├── README.md
+        └── IMDB Dataset.csv
+```
 
-## Use it locally
+## Data format
 
-Place the downloaded CSV in this folder. Load it with Pandas:
+The CSV contains two fields:
+
+| Column | Description |
+|---|---|
+| `review` | Text of the movie review |
+| `sentiment` | Sentiment label, positive or negative |
+
+## Loading the dataset
+
+Run the following from the repository root:
 
 ```python
 import pandas as pd
 
-df = pd.read_csv("models/02_lstm/dataset/IMDB Dataset.csv")
+data_path = "models/02_lstm/dataset/IMDB Dataset.csv"
+df = pd.read_csv(data_path)
 
 print(df.head())
 print(df.shape)
+print(df["sentiment"].value_counts())
 ```
 
-The CSV contains 50,000 labeled reviews. The training/validation split and held-out test data should follow the same strategy used in the RNN chapter.
+## Relationship to the RNN chapter
 
-## Important note about GitHub
+The RNN and LSTM chapters use the same dataset source. Keep preprocessing and data-splitting choices consistent when comparing their results, and document any differences in the experiment itself.
 
-The CSV is large (around 66 MB). To keep this repository lightweight, do not commit the dataset CSV directly unless we explicitly decide to use Git LFS. Keep the download link and loading instructions here instead.
+## Repository note
+
+The dataset file is intentionally kept out of Git because it is approximately 66 MB. This README records its source, expected location, and format so the experiment can be reproduced locally.
