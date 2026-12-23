@@ -1,13 +1,12 @@
 # Datasets: sources and Jupyter access
 
-This file lists the real datasets planned for the project and explains how to load them. **We store the download/source links in GitHub, not large copies of the datasets.** The actual data is downloaded or cached on your computer when a notebook runs.
+This file lists the datasets used by the model chapters and explains how to load them. Large source datasets should generally be downloaded or cached locally rather than committed to Git.
 
-## 1. IMDb movie reviews — RNN, LSTM, and GRU
+## 1. IMDb movie reviews — RNN and LSTM
 
 - Dataset page: https://huggingface.co/datasets/stanfordnlp/imdb
 - Library: Hugging Face Datasets (`datasets` Python package)
 - Task: binary sentiment classification.
-- Reuse the same split and preprocessing for RNN, LSTM, and GRU comparisons.
 
 Install the loader package in the same Python environment used by Jupyter:
 
@@ -31,52 +30,23 @@ print("Test rows:", len(test_data))
 
 Create a validation split from the training portion only; keep the official test split untouched until final evaluation.
 
-## 2. English–French parallel sentences — Encoder–Decoder and Attention
+## 2. English–French parallel sentences — Encoder–Decoder
 
 - Dataset/source page: https://www.manythings.org/anki/
 - Direct English–French text file: https://www.manythings.org/anki/fra-eng.zip
 - Task: translate a source sentence into a target sentence.
 
-Download the archive from the source page or direct link, extract it locally, and point the notebook's data-loading code at the extracted text file. Review the source's terms and attribution before redistribution. **Do not commit the archive or extracted corpus to this repository.**
-
-## 3. Tiny Shakespeare — Transformer
-
-- Source repository: https://github.com/karpathy/char-rnn
-- Text file: https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt
-- Task: next-character prediction on a small text corpus.
-
-A notebook can download the text to a local ignored data directory:
-
-```python
-from pathlib import Path
-from urllib.request import urlretrieve
-
-data_dir = Path("../../datasets/data/tiny_shakespeare")
-data_dir.mkdir(parents=True, exist_ok=True)
-
-url = "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt"
-file_path = data_dir / "input.txt"
-
-if not file_path.exists():
-    urlretrieve(url, file_path)
-
-text = file_path.read_text(encoding="utf-8")
-print(text[:500])
-print("Characters:", len(text))
-```
-
-Record the source, license/terms, and train/validation/test split used in the experiment before publishing results.
+Download the archive from the source page or direct link, extract it locally, and point the notebook's data-loading code at the extracted text file. Review the source's terms and attribution before redistribution.
 
 ## Where files live on your computer
 
-After cloning this repository, use the repository-relative local path:
+After cloning this repository, use a repository-relative local path:
 
 ```text
 sequential-models/
 └── datasets/
     └── data/                 # local downloads; ignored by Git
-        ├── english_french/
-        └── tiny_shakespeare/
+        └── english_french/
 ```
 
 The `datasets/data/` directory is intentionally excluded by `.gitignore`. The IMDb loader typically caches downloaded files in Hugging Face's local cache unless you explicitly set a cache directory.
