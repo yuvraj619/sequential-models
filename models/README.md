@@ -1,45 +1,23 @@
 # Model Chapters
 
-Each architecture has its own chapter folder. We will add the folders and implementation files progressively as we begin each model.
+This repository is limited to three recurrent sequence-model chapters.
 
-## Planned chapters
+| Folder | Architecture | Main task | Status |
+|---|---|---|---|
+| `01_rnn/` | Vanilla Recurrent Neural Network | IMDb sentiment classification | Implemented |
+| `02_lstm/` | Long Short-Term Memory | IMDb sentiment classification | Implemented |
+| `03_encoder_decoder/` | LSTM Encoder–Decoder | English-to-French translation | Experimental; unsuccessful so far |
 
-| Folder | Architecture | Main training task |
-|---|---|---|
-| `01_rnn/` | Recurrent Neural Network | IMDb sentiment classification |
-| `02_lstm/` | Long Short-Term Memory | IMDb sentiment classification |
-| `03_encoder_decoder/` | Encoder–Decoder | English-to-French translation |
-| `04_attention/` | Attention | English-to-French translation |
-| `05_transformer/` | Transformer | Tiny Shakespeare language modeling |
+## Chapter contents
 
-## What belongs inside a chapter?
-
-A chapter may contain the following sections. Add only what is needed for that architecture:
-
-```text
-01_rnn/
-├── README.md
-├── 01_rnn_from_scratch.ipynb
-├── 02_rnn_pytorch.ipynb
-├── mathematics/
-│   ├── derivation.md
-│   └── derivation.pdf       # optional, when useful
-├── src/
-│   ├── numpy_model.py
-│   ├── pytorch_model.py
-│   └── data.py
-└── tests/
-    └── test_rnn.py
-```
-
-### Purpose of each section
+A chapter may contain the following, depending on what is useful:
 
 - **Jupyter notebooks:** derivations, tensor-shape checks, implementation, training, evaluation, plots, and discussion.
-- **mathematics/:** searchable Markdown derivations and an optional PDF copy of polished notes.
-- **src/:** reusable model and dataset-loading code, once code is mature enough to reuse.
-- **tests/:** shape checks, numerical gradient checks where relevant, and model behavior tests.
-- **README.md:** goals, dataset source, how to run the chapter, and actual measured results.
+- **mathematics/:** mathematical derivations and supporting notes.
+- **dataset/:** dataset source, preprocessing instructions, and prepared files where appropriate.
+- **checkpoints/:** saved parameters when useful.
+- **README.md:** goals, dataset source, run instructions, measured results, and limitations.
 
-NumPy implementations and manual gradients are especially useful for understanding recurrent model internals. PyTorch implementations will show the practical training workflow. For later models, we will choose implementation depth based on what best teaches the architecture.
+The notebook is the main learning document. NumPy implementations and manual gradients are useful for understanding model internals; PyTorch implementations can demonstrate practical training workflows.
 
-The notebook is the main learning document; the other files support reuse, testing, and clear documentation. We will not create empty placeholder files.
+The Encoder–Decoder chapter is retained as an experimental record. Its translation results were not satisfactory, and its implementation requires further debugging and improvement. See its README for details.
