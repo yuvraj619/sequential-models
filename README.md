@@ -12,8 +12,6 @@ This repository contains only these three model chapters:
 2. **LSTM** — gated recurrent networks and long-term dependencies.
 3. **Encoder–Decoder** — conditional sequence-to-sequence generation using an LSTM encoder and decoder.
 
-Attention and Transformer architectures are intentionally outside this repository and are not part of its planned scope.
-
 ## Repository map
 
 ```text
@@ -76,6 +74,14 @@ jupyter notebook
 - Be explicit about limitations, unsuccessful experiments, and code that still needs improvement.
 - Do not commit credentials or large downloaded datasets.
 
-## Current status
+## Model results and status
 
-The repository contains the RNN and LSTM chapters and an experimental LSTM Encoder–Decoder chapter. The Encoder–Decoder implementation did not achieve satisfactory translation performance and is documented as an unsuccessful experiment. Further debugging and improvements are required; it should not be treated as a successful translation model.
+The project covers three models. Based on the completed model work so far, two models are counted as successful and one model was unsuccessful.
+
+| Model | Outcome | Accuracy |
+|---|---|---|
+| Vanilla RNN | Successful | Not recorded in the repository |
+| LSTM | Successful | Not recorded in the repository |
+| Encoder | Unsuccessful — the implementation did not work properly and did not produce a reliable translation model | Not available; no reliable final evaluation was completed |
+
+**Summary:** 2 successful models and 1 unsuccessful model. Accuracy values are not included because verified final metrics are not currently recorded in the repository. They should be added only after checking the corresponding completed evaluation outputs.
