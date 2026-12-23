@@ -1,194 +1,138 @@
 # 03 — LSTM Encoder–Decoder
 
-## 1. Why was the encoder–decoder architecture needed?
+<aside>
+**Experiment status: unsuccessful / incomplete**
 
-Many sequence tasks map one sequence to another, and the input and output do not necessarily have the same length. Examples include machine translation, summarization, and conversational response generation.
+This implementation did not achieve satisfactory English-to-French translation accuracy. It is retained as a learning experiment, not presented as a successful translation system. The current code may contain implementation or training issues and requires further debugging, validation, and improvement before its results can be considered reliable.
+</aside>
 
-A standard sequence classifier usually produces one fixed prediction from an input sequence. It does not, by itself, define how to generate a target sequence token by token when the target length is unknown and may differ from the source length.
+## 1. Objective
 
-The encoder–decoder architecture separates the task into two roles:
-- an **encoder** reads the source sequence and builds a representation of it;
-- a **decoder** uses that representation to generate the target sequence one token at a time.
+The goal of this chapter was to build an LSTM-based sequence-to-sequence model for English-to-French translation using NumPy. The project was intended to provide a from-scratch understanding of how an encoder reads a source sequence and how a decoder generates a target sequence.
 
-This gives a model a way to learn conditional sequence generation.
+The model was built from an LSTM cell, trainable token embeddings, an encoder, a decoder, a vocabulary projection, a sequence loss, backpropagation through time, and an Adam optimizer.
 
-## 2. A brief history
+## 2. Architecture
 
-Encoder–decoder ideas became prominent in neural machine translation research in 2014. Cho and colleagues introduced a recurrent encoder–decoder framework for learning phrase representations and evaluating them in statistical machine translation. In the same year, Sutskever, Vinyals, and Le presented a sequence-to-sequence model using deep LSTMs to map an input sequence to an output sequence.
+The source sequence is:
 
-The Sutskever et al. model encoded the source sentence into a fixed-dimensional representation and conditioned an LSTM decoder on that representation. Their experiments also showed the importance of reversing the source sentence order in their setup and used beam search for output generation.
+[
+X=(x_1,x_2,ldots,x_T)
+]
 
-A major limitation of the fixed-vector approach is that one vector must summarize the entire source sequence. Bahdanau, Cho, and Bengio later proposed an attention-based approach that lets the decoder use a weighted combination of encoder annotations rather than relying only on one fixed context vector. Attention is outside the scope of this first implementation and will be studied separately.
+and the target sequence is:
 
-## 3. Core architecture
+[
+Y=(y_1,y_2,ldots,y_{T'})
+]
 
-Let the source sequence be:
-
-\[
-X=(x_1,x_2,\ldots,x_T)
-\]
-
-and the target sequence be:
-
-\[
-Y=(y_1,y_2,\ldots,y_{T'})
-\]
-
-The lengths \(T\) and \(T'\) can differ.
+The source and target lengths may differ.
 
 ### Encoder
 
-The encoder processes the source tokens in order. With an LSTM encoder:
+The LSTM encoder processes source tokens in order:
 
-\[
-(h_t^{enc},c_t^{enc})=
-\operatorname{LSTM}_{enc}
+[
+(h_t^{enc},c_t^{enc}) =
+operatorname{LSTM}_{enc}
 (e_t,h_{t-1}^{enc},c_{t-1}^{enc})
-\]
+]
 
-where \(e_t\) is the embedding of source token \(x_t\). After the final source token, the encoder has final states \(h_T^{enc}\) and \(c_T^{enc}\).
+where (e_t) is the embedding of source token (x_t).
 
-### Context and state transfer
+### State transfer
 
-In the fixed-vector formulation, the final encoder representation acts as the context for the decoder. In the paper's description, the final encoder hidden state is the fixed representation:
+The final encoder hidden and cell states initialize the decoder:
 
-\[
-v=h_T^{enc}
-\]
-
-For our educational implementation, we initialize both decoder states from the corresponding encoder states:
-
-\[
-h_0^{dec}=h_T^{enc},\qquad
+[
+h_0^{dec}=h_T^{enc},qquad
 c_0^{dec}=c_T^{enc}
-\]
+]
 
-Transferring the cell state as well is an implementation choice for our LSTM-to-LSTM model; it should not be confused with claiming that the original paper specifies this exact two-state transfer.
+This is a fixed-context encoder–decoder. The decoder does not dynamically revisit all encoder outputs.
 
 ### Decoder
 
-The decoder begins with a special start-of-sequence token (SOS). At each step it consumes the previous target token and updates its LSTM state:
+The decoder consumes the start-of-sequence token and then generates target tokens autoregressively:
 
-\[
-(h_t^{dec},c_t^{dec})=
-\operatorname{LSTM}_{dec}
+[
+(h_t^{dec},c_t^{dec}) =
+operatorname{LSTM}_{dec}
 (E_{dec}[y_{t-1}],h_{t-1}^{dec},c_{t-1}^{dec})
-\]
+]
 
-An output projection and softmax produce a distribution over the target vocabulary:
+The vocabulary distribution is:
 
-\[
-P(y_t\mid X,y_{<t})=
-\operatorname{Softmax}(W_yh_t^{dec}+b_y)
-\]
+[
+P(y_tmid X,y_{<t}) =
+operatorname{Softmax}(W_yh_t^{dec}+b_y)
+]
 
-The decoder generates tokens until it emits the end-of-sequence token (EOS), or a maximum output length is reached.
+During training, teacher forcing supplies the correct previous target token. During inference, the model must use its own previous prediction.
 
-## 4. Conditional sequence probability
+## 3. Dataset
 
-The model factorizes the probability of the complete target sequence autoregressively:
+The experiment used the English–French parallel corpus from ManyThings:
 
-\[
-P(Y\mid X)=
-\prod_{t=1}^{T'}P(y_t\mid X,y_1,\ldots,y_{t-1})
-\]
+- Source: https://www.manythings.org/anki/
+- Task: English-to-French sentence translation.
+- The preparation pipeline normalized text, tokenized punctuation separately, added special tokens, built vocabularies from training data, and created train, validation, and test splits.
 
-The training objective is to maximize the probability of the correct target sequence. Equivalently, training minimizes the negative log-likelihood:
+The prepared dataset and vocabulary files are stored under `dataset/processed/`. Refer to [dataset/README.md](dataset/README.md) for the source and preparation details.
 
-\[
-\mathcal L=-\sum_{t=1}^{T'}
-\log P(y_t\mid X,y_{<t})
-\]
+## 4. Implementation
 
-Padding positions must be excluded from the loss when batches contain target sequences of different lengths.
+The notebooks were organized to build the model progressively:
 
-## 5. Important concepts
+1. `01_data_preparation.ipynb` — dataset inspection, preprocessing, vocabulary creation, and splits.
+2. `02_lstm_cell.ipynb` — NumPy LSTM forward and backward operations.
+3. `03_embeddings.ipynb` — trainable source and target embeddings.
+4. `04_encoder.ipynb` — LSTM encoder.
+5. `05_decoder.ipynb` — LSTM decoder and vocabulary projection.
+6. `06_seq2seq.ipynb` — encoder–decoder integration.
+7. `07_loss_and_optimizer.ipynb` — sequence loss and optimizer components.
+8. `08_training.ipynb` — batched training and validation experiment.
+9. `09_translation_inference.ipynb` — reserved for translation inference work.
 
-- **Sequence-to-sequence (seq2seq):** learning a mapping from an input sequence to an output sequence.
-- **Encoder:** processes the source sequence and creates its representation.
-- **Decoder:** generates the target sequence conditionally and autoregressively.
-- **Fixed context vector:** a fixed-dimensional summary of the source sequence used to condition the decoder.
-- **SOS and EOS:** special tokens marking the beginning and end of a target sequence.
-- **Teacher forcing:** during training, the decoder receives the correct previous target token as its next input.
-- **Autoregressive generation:** during inference, the decoder feeds its own previous prediction into the next step.
-- **Exposure bias:** the mismatch between training on correct previous tokens and inference on model-generated tokens.
-- **Greedy decoding:** selects the highest-probability token at each step.
-- **Beam search:** keeps multiple partial candidate sequences while searching for a high-probability output.
-- **Attention:** a mechanism that allows the decoder to access source representations dynamically instead of depending only on one fixed vector.
+## 5. Outcome and limitations
 
-## 6. What the fixed-vector encoder–decoder improved — and what it did not solve
+**The experiment was not successful as a translation model.** We did not obtain satisfactory translation accuracy or establish that the model could reliably translate unseen English sentences into French. The implementation should therefore be considered an incomplete experimental baseline.
 
-**What it made possible**
-- It handled source and target sequences with different lengths.
-- It separated source encoding from target generation.
-- It trained both components jointly using a conditional sequence-level objective.
-- It enabled end-to-end neural machine translation without requiring a separately engineered phrase table.
+The training process was also prohibitively slow in its initial full-dataset configuration. A smaller training and validation subset and larger batch size were introduced for a faster feasibility experiment. This was intended to check whether the training pipeline could make progress, not to establish final model performance.
 
-**Limitations**
-- The fixed context vector can become an information bottleneck, especially for long source sequences.
-- Errors during autoregressive inference can accumulate because the decoder consumes its own predictions.
-- Greedy decoding can miss a better complete sequence; beam search can explore multiple candidates but costs more computation.
-- The decoder still generates sequentially, one token at a time.
+Possible areas requiring investigation include:
 
-Attention addresses the fixed-context bottleneck and is a natural next step after this chapter.
+- correctness of the LSTM backward pass and gradient flow through the encoder and decoder;
+- masking and handling of padded source and target tokens;
+- initialization, optimization stability, and learning-rate choices;
+- vocabulary size and rare-word handling;
+- training duration and batch-size trade-offs;
+- inference implementation and decoding strategy;
+- evaluation using held-out examples and suitable translation metrics.
 
-## 7. Our implementation scope
+These are investigation points, not confirmed causes of the poor outcome. Further tests, including numerical gradient checks and controlled small-batch overfitting tests, are needed before attributing the failure to a specific component.
 
-This chapter studies sequence-to-sequence learning using two LSTMs for English-to-French translation:
-- one encoder LSTM;
-- one decoder LSTM;
-- a fixed context representation;
-- no attention in the first implementation.
+No final accuracy claim is made here because a reliable, completed evaluation was not established.
 
-We will begin with a single-layer NumPy model so that the mathematics and data flow remain explicit. This is an educational simplification, not a reproduction of the original paper's four-layer LSTM architecture.
+## 6. What was learned
 
-Our implementation transfers both final encoder hidden and cell states to the decoder. The paper's fixed representation is described in terms of the final encoder hidden state; keep this distinction clear when comparing the implementation with the paper.
+Despite the unsuccessful translation outcome, the work provided practical experience with:
 
-## 8. Dataset
+- preparing paired sequence data and separate vocabularies;
+- implementing LSTM forward and backward passes in NumPy;
+- embedding lookup and embedding-gradient accumulation;
+- passing encoder states to a decoder;
+- teacher-forced sequence training;
+- masking padding tokens in sequence loss;
+- batching, progress monitoring, validation metrics, checkpointing, and early stopping concepts.
 
-The task uses an English–French parallel sentence dataset. See [dataset/README.md](dataset/README.md) for the selected source, download instructions, and expected file format.
+The unsuccessful result is documented deliberately so that the repository distinguishes an educational implementation attempt from a validated model.
 
-The raw corpus is not a model-ready tensor dataset. The preparation notebook will inspect the tab-separated records, use the English and French sentence fields, build separate vocabularies, add special tokens, and create training, validation, and test splits.
+## 7. Future work
 
-## 9. Chapter structure
-
-- `dataset/` — dataset source, download instructions, and preprocessing notes.
-- `mathematics/` — derivation of the sequence-to-sequence objective, encoder, decoder, teacher forcing, and backpropagation.
-- `src/` — reusable NumPy implementation of the encoder, decoder, and complete sequence-to-sequence model.
-- `notebooks/` — Jupyter notebooks for data preparation, implementation, training, evaluation, and inference.
-- `checkpoints/` — saved model parameters and vocabulary artifacts generated during training.
-
-## 10. Planned notebooks
-
-1. `01_data_preparation.ipynb` — inspect, clean, tokenize, and prepare the English–French parallel corpus.
-2. `02_encoder_decoder_numpy.ipynb` — implement and train the NumPy encoder–decoder model.
-3. `03_translation_inference.ipynb` — load the saved model and test custom English sentences.
-
-## 11. Planned work
-
-1. Study the original sequence-to-sequence formulation in Sutskever et al. (2014).
-2. Derive the encoder and decoder equations using the LSTM cell developed in the previous chapter.
-3. Define the source and target vocabularies, special tokens, and sequence handling.
-4. Implement the encoder in NumPy.
-5. Implement the autoregressive decoder in NumPy.
-6. Connect both components into a sequence-to-sequence model.
-7. Implement teacher-forced training and sequence-level cross-entropy.
-8. Implement inference with greedy decoding, then compare with beam search.
-9. Evaluate translations on a held-out test split and document actual results.
-
-## 12. Completion checklist
-
-- [ ] Original paper and model formulation reviewed.
-- [ ] Mathematical derivation documented.
-- [ ] English–French dataset documented and prepared.
-- [ ] NumPy encoder implemented.
-- [ ] NumPy decoder implemented.
-- [ ] Encoder–decoder integration implemented.
-- [ ] Training and inference implemented.
-- [ ] Held-out evaluation completed and actual metrics recorded.
+The next iteration should first validate the implementation on a tiny subset that the model should be able to overfit. Then verify gradients numerically, inspect masking, and benchmark batch throughput. Only after those checks should training be scaled up and translation quality evaluated on the held-out test set.
 
 ## References
 
-1. Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., & Bengio, Y. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078
-2. Sutskever, I., Vinyals, O., & Le, Q. V. (2014). Sequence to Sequence Learning with Neural Networks. *Advances in Neural Information Processing Systems*. https://arxiv.org/abs/1409.3215
-3. Bahdanau, D., Cho, K., & Bengio, Y. (2014). Neural Machine Translation by Jointly Learning to Align and Translate. https://arxiv.org/abs/1409.0473
+1. Cho, K., et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. https://arxiv.org/abs/1406.1078
+2. Sutskever, I., Vinyals, O., & Le, Q. V. (2014). Sequence to Sequence Learning with Neural Networks. https://arxiv.org/abs/1409.3215
