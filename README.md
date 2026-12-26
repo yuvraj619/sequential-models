@@ -76,12 +76,53 @@ jupyter notebook
 
 ## Model results and status
 
-The project covers three models. Based on the completed model work so far, two models are counted as successful and one model was unsuccessful.
+The following metrics were recovered from saved outputs in the corresponding Jupyter notebooks. Validation and test metrics are labelled separately and should not be treated as directly equivalent.
 
-| Model | Outcome | Accuracy |
-|---|---|---|
-| Vanilla RNN | Successful | Not recorded in the repository |
-| LSTM | Successful | Not recorded in the repository |
-| Encoder | Unsuccessful — the implementation did not work properly and did not produce a reliable translation model | Not available; no reliable final evaluation was completed |
+### IMDb sentiment classification
 
-**Summary:** 2 successful models and 1 unsuccessful model. Accuracy values are not included because verified final metrics are not currently recorded in the repository. They should be added only after checking the corresponding completed evaluation outputs.
+| Model | Dataset split | Best/final checkpoint | Accuracy | Loss |
+|---|---:|---|---:|---:|
+| Vanilla RNN | 5,000 validation samples | Epoch 12 (best validation accuracy) | **74.80% validation** | 0.6544 validation loss |
+| LSTM | 7,500 test samples | Best checkpoint selected at Epoch 2 | **81.57% test** | 0.3986 test loss |
+
+**Vanilla RNN additional results**
+
+- Epochs completed: 30.
+- Epoch 12 training accuracy: 78.09%.
+- Epoch 12 validation accuracy: 74.80%.
+- Epoch 30 training accuracy: 86.55%.
+- Epoch 30 validation accuracy: 67.84%.
+- The widening train/validation performance gap indicates overfitting in the later epochs.
+- A completed test-set evaluation is not present in the notebook, so no RNN test accuracy is reported.
+
+**LSTM test-set metrics**
+
+| Metric | Result |
+|---|---:|
+| Test accuracy | **81.57%** |
+| Precision | 82.23% |
+| Recall | 80.56% |
+| F1-score | 81.38% |
+| Test loss | 0.3986 |
+
+The LSTM was trained for five epochs. Its best validation checkpoint was selected at Epoch 2, with validation accuracy of 82.15% and validation loss of 0.4063. The test metrics above were calculated using that saved checkpoint.
+
+**Comparison note:** The RNN used 40,000 training, 5,000 validation, and 5,000 test samples. The LSTM used 35,000 training, 7,500 validation, and 7,500 test samples. Since the splits differ, this is an informative project-level comparison rather than a strictly controlled benchmark.
+
+### English–French Encoder–Decoder
+
+| Metric | Result |
+|---|---|
+| Training status | Interrupted during the first epoch |
+| Training loss | Not available |
+| Validation loss | Not available |
+| Token accuracy | Not available |
+| Translation quality / BLEU | Not evaluated |
+
+The notebook contains a `KeyboardInterrupt` during the first training epoch. Although token-level loss and accuracy calculations are implemented, no completed training or reliable final evaluation is recorded. The Encoder–Decoder therefore remains an incomplete experiment rather than a successful translation model.
+
+### Overall status
+
+- **Vanilla RNN:** implemented and trained; best recorded validation accuracy of 74.80%.
+- **LSTM:** implemented and trained; recorded test accuracy of 81.57%.
+- **Encoder–Decoder:** implementation and training experiment started, but training was interrupted and evaluation remains incomplete.
